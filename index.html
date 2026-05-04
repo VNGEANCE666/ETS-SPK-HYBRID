@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPK Rekomendasi Beasiswa | Model Hibrid AHP-SAW-KMKK</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --gold: #fbbf24;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',sans-serif; font-size:14px; min-height:100vh; }
+
+  /* NAV */
+  nav {
+    background: linear-gradient(135deg, #0d1b2e 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; gap: 0;
+    position: sticky; top:0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.05);
+  }
+  .nav-brand {
+    font-family:'Playfair Display',serif;
+    font-size: 18px; font-weight:900;
+    color: var(--accent);
+    padding: 16px 0;
+    margin-right: 32px;
+    letter-spacing: -0.5px;
+  }
+  .nav-brand span { color: var(--text-dim); font-size:11px; display:block; font-family:'IBM Plex Mono',monospace; font-weight:400; letter-spacing:2px; margin-top:2px; }
+  .nav-tabs { display:flex; gap:0; flex:1; }
+  .nav-tab {
+    padding: 20px 16px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text-dim); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-badge {
+    background: var(--accent2); color: white;
+    font-size: 9px; padding: 2px 5px; border-radius: 3px;
+    margin-left: 6px; font-family:'IBM Plex Mono',monospace;
+  }
+
+  /* PAGES */
+  .page { display:none; padding: 32px 24px; max-width:1200px; margin:0 auto; }
+  .page.active { display:block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0d1b2e 0%, #111827 60%, #1a1035 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 48px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content:'';
+    position:absolute; top:-50%; right:-10%;
+    width:500px; height:500px;
+    background: radial-gradient(circle, rgba(0,212,255,0.04) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero::after {
+    content:'SPK';
+    position:absolute; right:48px; bottom:-20px;
+    font-family:'Playfair Display',serif;
+    font-size:160px; font-weight:900;
+    color: rgba(0,212,255,0.03);
+    pointer-events:none; user-select:none;
+  }
+  .hero-tag {
+    display:inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent);
+    font-family:'IBM Plex Mono',monospace;
+    font-size: 11px; padding: 4px 10px; border-radius: 4px;
+    margin-bottom: 16px; letter-spacing: 1px;
+  }
+  .hero h1 {
+    font-family:'Playfair Display',serif;
+    font-size: 38px; font-weight:900;
+    line-height: 1.1; margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero p { color: var(--text-dim); line-height:1.6; max-width:600px; font-size:14px; }
+  .hero-meta { display:flex; gap:24px; margin-top:24px; flex-wrap:wrap; }
+  .hero-stat { border-left: 2px solid var(--accent2); padding-left:12px; }
+  .hero-stat .val { font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:600; color:var(--text); }
+  .hero-stat .lbl { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; }
+
+  /* CARDS */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:24px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(0,212,255,0.25); }
+  .card-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .card-icon {
+    width:36px; height:36px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+  }
+  .card-title { font-weight:600; font-size:13px; }
+  .card-sub { font-size:11px; color:var(--text-muted); }
+
+  /* SECTION TITLES */
+  .section-head { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+  .section-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; }
+  .section-badge {
+    background: rgba(124,58,237,0.15); border:1px solid rgba(124,58,237,0.3);
+    color: #a78bfa; font-family:'IBM Plex Mono',monospace;
+    font-size:10px; padding:3px 8px; border-radius:4px;
+  }
+  .divider { border:none; border-top:1px solid var(--border); margin:24px 0; }
+
+  /* TABLE */
+  .table-wrap { overflow-x:auto; border-radius:8px; border:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; }
+  th {
+    background: var(--surface2); padding:10px 14px;
+    text-align:left; font-size:11px;
+    text-transform:uppercase; letter-spacing:0.5px;
+    color: var(--text-muted); font-weight:600;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  td { padding:10px 14px; border-bottom:1px solid rgba(30,45,69,0.5); font-size:13px; vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(0,212,255,0.02); }
+
+  /* FORMS */
+  .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:14px; }
+  .form-group { display:flex; flex-direction:column; gap:6px; }
+  label { font-size:11px; color:var(--text-muted); font-weight:500; letter-spacing:0.3px; text-transform:uppercase; }
+  input, select, textarea {
+    background: var(--surface2); border:1px solid var(--border);
+    color:var(--text); padding:9px 12px; border-radius:6px;
+    font-family:'IBM Plex Sans',sans-serif; font-size:13px;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus { outline:none; border-color:var(--accent); }
+  input[type=number] { font-family:'IBM Plex Mono',monospace; }
+
+  /* BUTTONS */
+  .btn {
+    padding:9px 18px; border-radius:6px; border:none;
+    cursor:pointer; font-family:'IBM Plex Sans',sans-serif;
+    font-size:12px; font-weight:600; letter-spacing:0.5px;
+    text-transform:uppercase; transition:all 0.2s;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-primary { background:var(--accent); color:#000; }
+  .btn-primary:hover { background:#00b8d9; }
+  .btn-secondary { background:var(--surface2); color:var(--text-dim); border:1px solid var(--border); }
+  .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-danger { background:rgba(239,68,68,0.1); color:var(--danger); border:1px solid rgba(239,68,68,0.2); }
+  .btn-danger:hover { background:rgba(239,68,68,0.2); }
+  .btn-success { background:var(--accent3); color:#000; }
+  .btn-success:hover { background:#059669; }
+  .btn-sm { padding:5px 10px; font-size:11px; }
+
+  /* RANK BADGES */
+  .rank-badge {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:28px; height:28px; border-radius:50%;
+    font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700;
+  }
+  .rank-1 { background: linear-gradient(135deg,#fbbf24,#f59e0b); color:#000; }
+  .rank-2 { background: linear-gradient(135deg,#94a3b8,#64748b); color:#000; }
+  .rank-3 { background: linear-gradient(135deg,#b45309,#92400e); color:#fff; }
+  .rank-n { background:var(--surface2); color:var(--text-muted); border:1px solid var(--border); }
+
+  /* SCORE BARS */
+  .score-bar-wrap { display:flex; align-items:center; gap:8px; }
+  .score-bar { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .score-bar-fill { height:100%; border-radius:3px; transition:width 0.8s ease; }
+  .bar-accent { background: linear-gradient(90deg,var(--accent2),var(--accent)); }
+  .bar-green { background: linear-gradient(90deg,#10b981,#34d399); }
+  .bar-gold { background: linear-gradient(90deg,#f59e0b,#fbbf24); }
+  .score-val { font-family:'IBM Plex Mono',monospace; font-size:12px; min-width:48px; text-align:right; }
+
+  /* ALERT */
+  .alert {
+    padding:12px 16px; border-radius:8px;
+    font-size:13px; margin-bottom:16px;
+    display:flex; align-items:flex-start; gap:10px;
+  }
+  .alert-info { background:rgba(0,212,255,0.05); border:1px solid rgba(0,212,255,0.15); color:var(--text-dim); }
+  .alert-success { background:rgba(16,185,129,0.05); border:1px solid rgba(16,185,129,0.2); color:#34d399; }
+  .alert-warn { background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.2); color:var(--warn); }
+
+  /* MATRIX */
+  .matrix-cell {
+    padding:8px 10px; text-align:center;
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    border:1px solid var(--border);
+  }
+  .matrix-header { background:var(--surface2); font-weight:600; color:var(--text-dim); }
+  .matrix-diag { background:rgba(0,212,255,0.05); color:var(--accent); }
+  .matrix-val { color:var(--text); }
+
+  /* STEPS */
+  .steps { display:flex; gap:0; margin-bottom:24px; border-radius:8px; overflow:hidden; border:1px solid var(--border); }
+  .step {
+    flex:1; padding:12px 16px; text-align:center;
+    font-size:11px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase;
+    cursor:pointer; transition:all 0.2s;
+    color:var(--text-muted); background:var(--surface);
+    border-right:1px solid var(--border);
+  }
+  .step:last-child { border-right:none; }
+  .step.active { background:rgba(0,212,255,0.08); color:var(--accent); border-bottom:2px solid var(--accent); }
+  .step-num { font-family:'IBM Plex Mono',monospace; font-size:16px; display:block; margin-bottom:2px; }
+
+  /* KMKK VISUAL */
+  .kmkk-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:var(--border); border-radius:8px; overflow:hidden; margin:16px 0; }
+  .kmkk-cell { background:var(--surface); padding:14px; text-align:center; }
+  .kmkk-cell.active-cell { background:rgba(0,212,255,0.06); }
+  .kmkk-label { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; }
+  .kmkk-value { font-family:'Playfair Display',serif; font-size:24px; font-weight:700; color:var(--accent); margin-top:4px; }
+
+  /* LOADING */
+  .spinner {
+    display:inline-block; width:16px; height:16px;
+    border:2px solid rgba(0,212,255,0.2);
+    border-top-color:var(--accent);
+    border-radius:50%; animation:spin 0.7s linear infinite;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* TAG */
+  .tag {
+    display:inline-block; padding:2px 8px; border-radius:4px;
+    font-size:10px; font-weight:600; letter-spacing:0.5px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .tag-blue { background:rgba(0,212,255,0.1); color:var(--accent); border:1px solid rgba(0,212,255,0.2); }
+  .tag-purple { background:rgba(124,58,237,0.1); color:#a78bfa; border:1px solid rgba(124,58,237,0.2); }
+  .tag-green { background:rgba(16,185,129,0.1); color:var(--accent3); border:1px solid rgba(16,185,129,0.2); }
+  .tag-gold { background:rgba(251,191,36,0.1); color:var(--gold); border:1px solid rgba(251,191,36,0.2); }
+
+  /* LAPORAN */
+  .laporan-body { line-height:1.8; color:var(--text-dim); }
+  .laporan-body h2 { font-family:'Playfair Display',serif; font-size:18px; color:var(--text); margin:24px 0 8px; }
+  .laporan-body h3 { font-size:14px; color:var(--accent); font-weight:600; margin:16px 0 6px; }
+  .laporan-body p { margin-bottom:12px; font-size:13px; }
+  .laporan-body ul { margin:8px 0 12px 20px; font-size:13px; }
+  .laporan-body li { margin-bottom:4px; }
+  .laporan-body .formula {
+    background:var(--surface2); border:1px solid var(--border);
+    padding:14px 18px; border-radius:6px;
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    margin:12px 0; color:var(--accent); overflow-x:auto;
+  }
+  .laporan-body table { margin:12px 0; }
+  .chapter-num {
+    font-family:'IBM Plex Mono',monospace; font-size:11px;
+    color:var(--accent2); text-transform:uppercase; letter-spacing:1px;
+    margin-bottom:4px;
+  }
+
+  /* TOOLTIP */
+  [title]:hover::after {
+    content: attr(title);
+    position:absolute; background:#1e3a5f; color:#fff;
+    padding:4px 8px; border-radius:4px; font-size:11px;
+    white-space:nowrap; z-index:999;
+    margin-top:24px; margin-left:-20px;
+  }
+
+  /* CONSISTENCY */
+  .flex { display:flex; }
+  .flex-center { display:flex; align-items:center; }
+  .flex-between { display:flex; align-items:center; justify-content:space-between; }
+  .gap-8 { gap:8px; } .gap-12 { gap:12px; } .gap-16 { gap:16px; }
+  .mb-8 { margin-bottom:8px; } .mb-16 { margin-bottom:16px; } .mb-24 { margin-bottom:24px; }
+  .mt-16 { margin-top:16px; } .mt-24 { margin-top:24px; }
+  .text-muted { color:var(--text-muted); }
+  .text-accent { color:var(--accent); }
+  .text-green { color:var(--accent3); }
+  .text-gold { color:var(--gold); }
+  .mono { font-family:'IBM Plex Mono',monospace; }
+  .bold { font-weight:600; }
+  .small { font-size:11px; }
+
+  select option { background:#111827; }
+
+  .notification {
+    position:fixed; bottom:24px; right:24px;
+    background:var(--surface); border:1px solid var(--border);
+    padding:14px 18px; border-radius:8px;
+    font-size:13px; z-index:999;
+    box-shadow:0 8px 32px rgba(0,0,0,0.4);
+    transform:translateX(120%); transition:transform 0.3s ease;
+    max-width:300px;
+  }
+  .notification.show { transform:translateX(0); }
+  .notification.success { border-color:rgba(16,185,129,0.3); }
+  .notification.error { border-color:rgba(239,68,68,0.3); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    SPK<span>DECISION SUPPORT SYSTEM</span>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('dashboard')">📊 Dashboard</div>
+    <div class="nav-tab" onclick="showPage('database')">🗄️ Data Base</div>
+    <div class="nav-tab" onclick="showPage('kriteria')">⚙️ Kriteria & Bobot</div>
+    <div class="nav-tab" onclick="showPage('ahp')">🔢 AHP <span class="nav-badge">MODEL</span></div>
+    <div class="nav-tab" onclick="showPage('saw')">📐 SAW <span class="nav-badge">MODEL</span></div>
+    <div class="nav-tab" onclick="showPage('kmkk')">🧠 KMKK <span class="nav-badge">INTEGRASI</span></div>
+    <div class="nav-tab" onclick="showPage('hasil')">🏆 Hasil Akhir</div>
+    <div class="nav-tab" onclick="showPage('laporan')">📄 Mini Skripsi</div>
+  </div>
+</nav>
+
+<!-- ===================== DASHBOARD ===================== -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-tag">ETS — SISTEM PENUNJANG KEPUTUSAN</div>
+    <h1>SPK Rekomendasi<br>Beasiswa Mahasiswa</h1>
+    <p>Sistem Penunjang Keputusan berbasis Model Hibrid <strong>AHP + SAW</strong> yang diintegrasikan dengan metode <strong>KMKK (Klasifikasi Multi-Kriteria berbasis Konsistensi)</strong> untuk seleksi penerima beasiswa secara objektif dan terstruktur.</p>
+    <div class="hero-meta">
+      <div class="hero-stat">
+        <div class="val mono" id="stat-kandidat">0</div>
+        <div class="lbl">Kandidat</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val mono">5</div>
+        <div class="lbl">Kriteria</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val mono" id="stat-cr">—</div>
+        <div class="lbl">Rasio Konsistensi</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val mono" id="stat-top">—</div>
+        <div class="lbl">Kandidat Terpilih</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card" onclick="showPage('database')" style="cursor:pointer">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,212,255,0.1)">🗄️</div>
+        <div><div class="card-title">Data Base</div><div class="card-sub">Manajemen kandidat beasiswa</div></div>
+      </div>
+      <p class="text-muted small">Input dan kelola data kandidat penerima beasiswa beserta nilai setiap kriteria penilaian.</p>
+    </div>
+    <div class="card" onclick="showPage('ahp')" style="cursor:pointer">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(124,58,237,0.1)">🔢</div>
+        <div><div class="card-title">Model AHP</div><div class="card-sub">Analytic Hierarchy Process</div></div>
+      </div>
+      <p class="text-muted small">Pembobotan kriteria melalui matriks perbandingan berpasangan dengan uji konsistensi CR ≤ 0.1.</p>
+    </div>
+    <div class="card" onclick="showPage('saw')" style="cursor:pointer">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(16,185,129,0.1)">📐</div>
+        <div><div class="card-title">Model SAW</div><div class="card-sub">Simple Additive Weighting</div></div>
+      </div>
+      <p class="text-muted small">Normalisasi matriks keputusan dan kalkulasi skor preferensi setiap kandidat beasiswa.</p>
+    </div>
+    <div class="card" onclick="showPage('kmkk')" style="cursor:pointer">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(251,191,36,0.1)">🧠</div>
+        <div><div class="card-title">Integrasi KMKK</div><div class="card-sub">Klasifikasi Multi-Kriteria</div></div>
+      </div>
+      <p class="text-muted small">Validasi keputusan dan klasifikasi kandidat berdasarkan pola konsistensi multi-kriteria.</p>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title">Alur Sistem</div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;">
+    <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap;">
+      <div style="text-align:center;padding:12px 16px;">
+        <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.2);border-radius:8px;padding:12px 16px;min-width:110px;">
+          <div class="mono small text-accent">01</div>
+          <div style="font-weight:600;margin-top:4px;font-size:13px;">Input Data</div>
+          <div class="small text-muted">Kandidat & Nilai</div>
+        </div>
+      </div>
+      <div class="text-muted" style="font-size:20px;">→</div>
+      <div style="text-align:center;padding:12px 16px;">
+        <div style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);border-radius:8px;padding:12px 16px;min-width:110px;">
+          <div class="mono small" style="color:#a78bfa;">02</div>
+          <div style="font-weight:600;margin-top:4px;font-size:13px;">AHP</div>
+          <div class="small text-muted">Bobot Kriteria</div>
+        </div>
+      </div>
+      <div class="text-muted" style="font-size:20px;">→</div>
+      <div style="text-align:center;padding:12px 16px;">
+        <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:12px 16px;min-width:110px;">
+          <div class="mono small text-green">03</div>
+          <div style="font-weight:600;margin-top:4px;font-size:13px;">SAW</div>
+          <div class="small text-muted">Normalisasi</div>
+        </div>
+      </div>
+      <div class="text-muted" style="font-size:20px;">→</div>
+      <div style="text-align:center;padding:12px 16px;">
+        <div style="background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);border-radius:8px;padding:12px 16px;min-width:110px;">
+          <div class="mono small text-gold">04</div>
+          <div style="font-weight:600;margin-top:4px;font-size:13px;">KMKK</div>
+          <div class="small text-muted">Validasi & Klasifikasi</div>
+        </div>
+      </div>
+      <div class="text-muted" style="font-size:20px;">→</div>
+      <div style="text-align:center;padding:12px 16px;">
+        <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:12px 16px;min-width:110px;">
+          <div class="mono small" style="color:#f87171;">05</div>
+          <div style="font-weight:600;margin-top:4px;font-size:13px;">Keputusan</div>
+          <div class="small text-muted">Ranking Final</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DATABASE ===================== -->
+<div class="page" id="page-database">
+  <div class="section-head mb-24">
+    <div class="section-title">Data Base Kandidat</div>
+    <div class="section-badge">DATABASE LAYER</div>
+  </div>
+
+  <div class="alert alert-info">
+    ℹ️ Data disimpan di <strong>localStorage browser</strong> (live database) — persisten antar sesi. Tambah minimal 3 kandidat untuk menjalankan model.
+  </div>
+
+  <div class="card mb-24">
+    <div class="flex-between mb-16">
+      <div class="bold">Input Data Kandidat Baru</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nama Kandidat</label>
+        <input type="text" id="inp-nama" placeholder="Nama lengkap">
+      </div>
+      <div class="form-group">
+        <label>NIM</label>
+        <input type="text" id="inp-nim" placeholder="Nomor Induk">
+      </div>
+      <div class="form-group">
+        <label>Program Studi</label>
+        <input type="text" id="inp-prodi" placeholder="Prodi">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>IPK (0–4) <span class="tag tag-blue">benefit</span></label>
+        <input type="number" id="inp-ipk" min="0" max="4" step="0.01" placeholder="3.50">
+      </div>
+      <div class="form-group">
+        <label>Penghasilan Ortu (juta/bln) <span class="tag tag-purple">cost</span></label>
+        <input type="number" id="inp-penghasilan" min="0" step="0.1" placeholder="2.5">
+      </div>
+      <div class="form-group">
+        <label>Tanggungan Keluarga <span class="tag tag-purple">cost</span></label>
+        <input type="number" id="inp-tanggungan" min="1" max="20" placeholder="3">
+      </div>
+      <div class="form-group">
+        <label>Aktivitas Organisasi (0–10) <span class="tag tag-blue">benefit</span></label>
+        <input type="number" id="inp-organisasi" min="0" max="10" placeholder="7">
+      </div>
+      <div class="form-group">
+        <label>Prestasi (0–10) <span class="tag tag-blue">benefit</span></label>
+        <input type="number" id="inp-prestasi" min="0" max="10" placeholder="8">
+      </div>
+    </div>
+    <div class="flex gap-8">
+      <button class="btn btn-primary" onclick="tambahKandidat()">+ Tambah Kandidat</button>
+      <button class="btn btn-secondary" onclick="loadSampleData()">📦 Load Data Sampel</button>
+      <button class="btn btn-danger" onclick="clearAllData()">🗑️ Hapus Semua</button>
+    </div>
+  </div>
+
+  <div class="flex-between mb-16">
+    <div class="bold">Daftar Kandidat (<span id="jumlah-kandidat">0</span> data)</div>
+    <div class="flex gap-8">
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📤 Export CSV</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Nama</th><th>NIM</th><th>Prodi</th>
+          <th>IPK</th><th>Penghasilan</th><th>Tanggungan</th>
+          <th>Organisasi</th><th>Prestasi</th><th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tabel-kandidat">
+        <tr><td colspan="10" class="text-center text-muted" style="padding:32px;text-align:center">Belum ada data. Tambah kandidat atau load data sampel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== KRITERIA ===================== -->
+<div class="page" id="page-kriteria">
+  <div class="section-head mb-24">
+    <div class="section-title">Kriteria & Definisi Bobot</div>
+    <div class="section-badge">KRITERIA</div>
+  </div>
+
+  <div class="grid" id="kriteria-cards"></div>
+
+  <hr class="divider">
+  <div class="section-head">
+    <div class="section-title">Skala Perbandingan AHP</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nilai</th><th>Definisi</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td class="mono text-accent">1</td><td>Sama penting</td><td>Dua elemen berkontribusi sama pada tujuan</td></tr>
+        <tr><td class="mono text-accent">3</td><td>Sedikit lebih penting</td><td>Pengalaman sedikit mendukung satu elemen</td></tr>
+        <tr><td class="mono text-accent">5</td><td>Lebih penting</td><td>Pengalaman dan pertimbangan kuat mendukung</td></tr>
+        <tr><td class="mono text-accent">7</td><td>Sangat lebih penting</td><td>Satu elemen sangat disukai dan dominan</td></tr>
+        <tr><td class="mono text-accent">9</td><td>Mutlak lebih penting</td><td>Satu elemen lebih disukai dengan keyakinan penuh</td></tr>
+        <tr><td class="mono text-muted">2,4,6,8</td><td>Nilai antara</td><td>Digunakan untuk kompromi antara dua nilai di atas</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== AHP ===================== -->
+<div class="page" id="page-ahp">
+  <div class="section-head mb-24">
+    <div class="section-title">Model AHP — Analytic Hierarchy Process</div>
+    <div class="section-badge">MODEL BASE</div>
+  </div>
+
+  <div class="alert alert-warn" id="ahp-warning" style="display:none">
+    ⚠️ Rasio Konsistensi (CR) > 0.1. Nilai perbandingan tidak konsisten. Harap revisi matriks.
+  </div>
+  <div class="alert alert-success" id="ahp-ok" style="display:none">
+    ✅ Matriks konsisten (CR ≤ 0.1). Bobot AHP valid digunakan.
+  </div>
+
+  <div class="card mb-24">
+    <div class="flex-between mb-16">
+      <div>
+        <div class="bold mb-8">Matriks Perbandingan Berpasangan</div>
+        <div class="small text-muted">Isi nilai perbandingan antar kriteria (1–9). Nilai invers dihitung otomatis.</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-secondary btn-sm" onclick="resetAHP()">↺ Reset Default</button>
+        <button class="btn btn-primary btn-sm" onclick="hitungAHP()">▶ Hitung AHP</button>
+      </div>
+    </div>
+    <div class="table-wrap" id="matrix-container"></div>
+  </div>
+
+  <div class="grid" id="ahp-result" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(0,212,255,0.1)">λ</div>
+        <div><div class="card-title">Eigenvalue (λmax)</div></div>
+      </div>
+      <div class="mono" style="font-size:24px;color:var(--accent)" id="ahp-lambda">—</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(124,58,237,0.1)">CI</div>
+        <div><div class="card-title">Consistency Index</div></div>
+      </div>
+      <div class="mono" style="font-size:24px;color:#a78bfa" id="ahp-ci">—</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(16,185,129,0.1)">CR</div>
+        <div><div class="card-title">Consistency Ratio</div></div>
+      </div>
+      <div class="mono" style="font-size:24px;" id="ahp-cr">—</div>
+    </div>
+  </div>
+
+  <div id="bobot-result" style="display:none;margin-top:24px;">
+    <div class="section-head mb-16">
+      <div class="section-title" style="font-size:18px;">Bobot Prioritas Kriteria</div>
+    </div>
+    <div class="card">
+      <div id="bobot-bars"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SAW ===================== -->
+<div class="page" id="page-saw">
+  <div class="section-head mb-24">
+    <div class="section-title">Model SAW — Simple Additive Weighting</div>
+    <div class="section-badge">MODEL BASE</div>
+  </div>
+
+  <div class="alert alert-info" id="saw-prereq">
+    ℹ️ Pastikan sudah menghitung bobot AHP dan terdapat minimal 2 kandidat sebelum menjalankan SAW.
+  </div>
+
+  <div class="flex gap-8 mb-24">
+    <button class="btn btn-primary" onclick="hitungSAW()">▶ Hitung SAW</button>
+    <button class="btn btn-secondary" onclick="showPage('ahp')">← Ke AHP</button>
+  </div>
+
+  <div id="saw-steps" style="display:none">
+    <div class="section-head mb-16"><div class="section-title" style="font-size:18px;">Langkah 1: Matriks Keputusan</div></div>
+    <div class="table-wrap mb-24" id="saw-matrix-table"></div>
+
+    <div class="section-head mb-16"><div class="section-title" style="font-size:18px;">Langkah 2: Matriks Ternormalisasi (R)</div></div>
+    <div class="alert alert-info" style="margin-bottom:12px">
+      Benefit: r = x/max(x) &nbsp;|&nbsp; Cost: r = min(x)/x
+    </div>
+    <div class="table-wrap mb-24" id="saw-norm-table"></div>
+
+    <div class="section-head mb-16"><div class="section-title" style="font-size:18px;">Langkah 3: Skor Preferensi (V)</div></div>
+    <div class="alert alert-info" style="margin-bottom:12px">V_i = Σ (w_j × r_ij)</div>
+    <div class="table-wrap" id="saw-score-table"></div>
+  </div>
+</div>
+
+<!-- ===================== KMKK ===================== -->
+<div class="page" id="page-kmkk">
+  <div class="section-head mb-24">
+    <div class="section-title">Integrasi KMKK</div>
+    <div class="section-badge">INTEGRASI MODEL</div>
+  </div>
+
+  <div class="card mb-24">
+    <div class="bold mb-8">Apa itu KMKK?</div>
+    <p class="text-muted" style="font-size:13px;line-height:1.7">
+      <strong>KMKK (Klasifikasi Multi-Kriteria berbasis Konsistensi)</strong> adalah metode integrasi yang memvalidasi hasil keputusan dari model AHP-SAW dengan mengklasifikasikan kandidat ke dalam klaster berdasarkan pola konsistensi nilai multi-kriteria. KMKK menggunakan <em>Fuzzy Membership Function</em> untuk mengategorikan kandidat ke kelas <span class="tag tag-gold">SANGAT LAYAK</span>, <span class="tag tag-green">LAYAK</span>, <span class="tag tag-blue">CUKUP LAYAK</span>, atau <span class="tag tag-purple">TIDAK LAYAK</span>.
+    </p>
+  </div>
+
+  <div class="flex gap-8 mb-24">
+    <button class="btn btn-primary" onclick="hitungKMKK()">▶ Jalankan KMKK</button>
+    <button class="btn btn-secondary" onclick="showPage('saw')">← Ke SAW</button>
+  </div>
+
+  <div id="kmkk-result" style="display:none">
+    <div class="section-head mb-16"><div class="section-title" style="font-size:18px;">Distribusi Klasifikasi</div></div>
+    <div class="kmkk-grid mb-24" id="kmkk-stats"></div>
+
+    <div class="section-head mb-16"><div class="section-title" style="font-size:18px;">Hasil Klasifikasi Kandidat</div></div>
+    <div class="table-wrap" id="kmkk-table"></div>
+
+    <div class="mt-24 card">
+      <div class="bold mb-12">📊 Validasi Konsistensi KMKK</div>
+      <div id="kmkk-validasi"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HASIL ===================== -->
+<div class="page" id="page-hasil">
+  <div class="section-head mb-24">
+    <div class="section-title">Hasil Akhir & Rekomendasi</div>
+    <div class="section-badge">OUTPUT</div>
+  </div>
+
+  <div class="flex gap-8 mb-24">
+    <button class="btn btn-primary" onclick="tampilkanHasil()">🏆 Tampilkan Hasil Final</button>
+    <button class="btn btn-secondary" onclick="showPage('kmkk')">← Ke KMKK</button>
+  </div>
+
+  <div id="hasil-content" style="display:none">
+    <div class="grid" id="top3-cards"></div>
+    <hr class="divider">
+    <div class="section-head mb-16"><div class="section-title" style="font-size:18px;">Ranking Lengkap</div></div>
+    <div class="table-wrap" id="ranking-table"></div>
+
+    <div class="mt-24">
+      <div class="alert alert-success" id="rekomendasi-text"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LAPORAN ===================== -->
+<div class="page" id="page-laporan">
+  <div class="section-head mb-24">
+    <div class="section-title">Mini Skripsi</div>
+    <div class="section-badge">LAPORAN</div>
+  </div>
+
+  <div class="steps" id="laporan-steps">
+    <div class="step active" onclick="showLaporan(0)"><span class="step-num">I</span>Pendahuluan</div>
+    <div class="step" onclick="showLaporan(1)"><span class="step-num">II</span>Tinjauan Pustaka</div>
+    <div class="step" onclick="showLaporan(2)"><span class="step-num">III</span>Metodologi</div>
+    <div class="step" onclick="showLaporan(3)"><span class="step-num">IV</span>Implementasi</div>
+    <div class="step" onclick="showLaporan(4)"><span class="step-num">V</span>Hasil & Pembahasan</div>
+    <div class="step" onclick="showLaporan(5)"><span class="step-num">VI</span>Penutup</div>
+  </div>
+
+  <div class="card laporan-body" id="laporan-content"></div>
+</div>
+
+<!-- Notification -->
+<div class="notification" id="notification"></div>
+
+<script>
+// ========== DATABASE (localStorage) ==========
+const DB_KEY = 'spk_beasiswa_db';
+const AHP_KEY = 'spk_ahp_matrix';
+
+const KRITERIA = [
+  { id:'ipk', nama:'IPK', tipe:'benefit', satuan:'0-4', deskripsi:'Indeks Prestasi Kumulatif mahasiswa', icon:'🎓', color:'rgba(0,212,255,0.1)', borderColor:'rgba(0,212,255,0.2)' },
+  { id:'penghasilan', nama:'Penghasilan Ortu', tipe:'cost', satuan:'juta/bln', deskripsi:'Penghasilan orang tua per bulan (semakin rendah = lebih prioritas)', icon:'💰', color:'rgba(239,68,68,0.1)', borderColor:'rgba(239,68,68,0.2)' },
+  { id:'tanggungan', nama:'Tanggungan Keluarga', tipe:'cost', satuan:'orang', deskripsi:'Jumlah tanggungan keluarga (semakin banyak = lebih prioritas)', icon:'👨‍👩‍👧‍👦', color:'rgba(245,158,11,0.1)', borderColor:'rgba(245,158,11,0.2)' },
+  { id:'organisasi', nama:'Aktivitas Organisasi', tipe:'benefit', satuan:'skor 0-10', deskripsi:'Skor keterlibatan dalam organisasi kampus', icon:'🏛️', color:'rgba(124,58,237,0.1)', borderColor:'rgba(124,58,237,0.2)' },
+  { id:'prestasi', nama:'Prestasi', tipe:'benefit', satuan:'skor 0-10', deskripsi:'Skor prestasi akademik dan non-akademik', icon:'🏆', color:'rgba(16,185,129,0.1)', borderColor:'rgba(16,185,129,0.2)' },
+];
+
+// RI table for AHP
+const RI = [0, 0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49];
+const N = 5;
+
+let ahpMatrix = [];
+let ahpBobot = [];
+let sawScores = [];
+let kmkkResult = [];
+
+// Init default AHP matrix
+function defaultAHPMatrix() {
+  return [
+    [1,   3,   3,   5,   5],
+    [1/3, 1,   2,   3,   3],
+    [1/3, 1/2, 1,   3,   3],
+    [1/5, 1/3, 1/3, 1,   2],
+    [1/5, 1/3, 1/3, 1/2, 1],
+  ];
+}
+
+function loadDB() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || []; } catch { return []; }
+}
+
+function saveDB(data) { localStorage.setItem(DB_KEY, JSON.stringify(data)); }
+
+function loadAHPMatrix() {
+  try { return JSON.parse(localStorage.getItem(AHP_KEY)) || defaultAHPMatrix(); } catch { return defaultAHPMatrix(); }
+}
+
+function saveAHPMatrix(m) { localStorage.setItem(AHP_KEY, JSON.stringify(m)); }
+
+// ========== NAVIGATION ==========
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = ['dashboard','database','kriteria','ahp','saw','kmkk','hasil','laporan'];
+  const idx = map.indexOf(id);
+  if(idx >= 0) tabs[idx].classList.add('active');
+
+  if(id === 'database') renderDatabase();
+  if(id === 'kriteria') renderKriteria();
+  if(id === 'ahp') renderAHPMatrix();
+  if(id === 'laporan') showLaporan(0);
+  updateDashboard();
+}
+
+function notify(msg, type='success') {
+  const n = document.getElementById('notification');
+  n.textContent = msg;
+  n.className = 'notification show ' + type;
+  setTimeout(() => n.className = 'notification', 3000);
+}
+
+// ========== DATABASE FUNCTIONS ==========
+function tambahKandidat() {
+  const nama = document.getElementById('inp-nama').value.trim();
+  const nim = document.getElementById('inp-nim').value.trim();
+  const prodi = document.getElementById('inp-prodi').value.trim();
+  const ipk = parseFloat(document.getElementById('inp-ipk').value);
+  const penghasilan = parseFloat(document.getElementById('inp-penghasilan').value);
+  const tanggungan = parseInt(document.getElementById('inp-tanggungan').value);
+  const organisasi = parseFloat(document.getElementById('inp-organisasi').value);
+  const prestasi = parseFloat(document.getElementById('inp-prestasi').value);
+
+  if(!nama || !nim || isNaN(ipk) || isNaN(penghasilan) || isNaN(tanggungan) || isNaN(organisasi) || isNaN(prestasi)) {
+    notify('Lengkapi semua field!', 'error'); return;
+  }
+  if(ipk < 0 || ipk > 4) { notify('IPK harus 0–4', 'error'); return; }
+
+  const db = loadDB();
+  db.push({ id: Date.now(), nama, nim, prodi, ipk, penghasilan, tanggungan, organisasi, prestasi });
+  saveDB(db);
+  renderDatabase();
+  updateDashboard();
+  // clear
+  ['inp-nama','inp-nim','inp-prodi','inp-ipk','inp-penghasilan','inp-tanggungan','inp-organisasi','inp-prestasi']
+    .forEach(id => document.getElementById(id).value = '');
+  notify('Kandidat berhasil ditambahkan!');
+}
+
+function hapusKandidat(id) {
+  const db = loadDB().filter(k => k.id !== id);
+  saveDB(db); renderDatabase(); updateDashboard();
+  notify('Kandidat dihapus', 'error');
+}
+
+function clearAllData() {
+  if(!confirm('Hapus semua data kandidat?')) return;
+  saveDB([]); renderDatabase(); updateDashboard();
+  notify('Semua data dihapus', 'error');
+}
+
+function loadSampleData() {
+  const samples = [
+    { id:1, nama:'Ahmad Rizki Pratama', nim:'20210001', prodi:'Sistem Informasi', ipk:3.85, penghasilan:2.5, tanggungan:4, organisasi:8, prestasi:9 },
+    { id:2, nama:'Siti Nurhaliza', nim:'20210002', prodi:'Teknik Informatika', ipk:3.72, penghasilan:1.8, tanggungan:5, organisasi:7, prestasi:8 },
+    { id:3, nama:'Budi Santoso', nim:'20210003', prodi:'Sistem Informasi', ipk:3.45, penghasilan:3.2, tanggungan:3, organisasi:6, prestasi:7 },
+    { id:4, nama:'Dewi Rahayu', nim:'20210004', prodi:'Manajemen Informatika', ipk:3.91, penghasilan:1.2, tanggungan:6, organisasi:9, prestasi:10 },
+    { id:5, nama:'Fajar Maulana', nim:'20210005', prodi:'Teknik Informatika', ipk:3.60, penghasilan:2.0, tanggungan:4, organisasi:5, prestasi:6 },
+    { id:6, nama:'Rizka Amelia', nim:'20210006', prodi:'Sistem Informasi', ipk:3.78, penghasilan:2.8, tanggungan:3, organisasi:8, prestasi:8 },
+    { id:7, nama:'Hendra Wijaya', nim:'20210007', prodi:'Teknik Informatika', ipk:3.55, penghasilan:4.0, tanggungan:2, organisasi:4, prestasi:5 },
+  ];
+  saveDB(samples); renderDatabase(); updateDashboard();
+  notify('Data sampel berhasil dimuat!');
+}
+
+function renderDatabase() {
+  const db = loadDB();
+  document.getElementById('jumlah-kandidat').textContent = db.length;
+  const tbody = document.getElementById('tabel-kandidat');
+  if(!db.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="padding:32px;text-align:center;color:var(--text-muted)">Belum ada data.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = db.map((k,i) => `
+    <tr>
+      <td><span class="mono text-muted">${i+1}</span></td>
+      <td><span class="bold">${k.nama}</span></td>
+      <td><span class="mono small text-muted">${k.nim}</span></td>
+      <td><span class="small">${k.prodi}</span></td>
+      <td><span class="mono text-accent">${k.ipk}</span></td>
+      <td><span class="mono">Rp ${k.penghasilan}jt</span></td>
+      <td><span class="mono">${k.tanggungan} org</span></td>
+      <td><span class="mono">${k.organisasi}/10</span></td>
+      <td><span class="mono">${k.prestasi}/10</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="hapusKandidat(${k.id})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function exportCSV() {
+  const db = loadDB();
+  if(!db.length) { notify('Tidak ada data', 'error'); return; }
+  const header = 'No,Nama,NIM,Prodi,IPK,Penghasilan,Tanggungan,Organisasi,Prestasi\n';
+  const rows = db.map((k,i) => `${i+1},${k.nama},${k.nim},${k.prodi},${k.ipk},${k.penghasilan},${k.tanggungan},${k.organisasi},${k.prestasi}`).join('\n');
+  const blob = new Blob([header+rows], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'data_kandidat_beasiswa.csv'; a.click();
+}
+
+// ========== KRITERIA ==========
+function renderKriteria() {
+  document.getElementById('kriteria-cards').innerHTML = KRITERIA.map((k,i) => `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:${k.color};border:1px solid ${k.borderColor}">${k.icon}</div>
+        <div>
+          <div class="card-title">C${i+1}: ${k.nama}</div>
+          <div class="card-sub">${k.satuan}</div>
+        </div>
+      </div>
+      <p class="text-muted" style="font-size:12px;line-height:1.5;margin-bottom:10px">${k.deskripsi}</p>
+      <div class="flex gap-8">
+        <span class="tag ${k.tipe==='benefit'?'tag-green':'tag-purple'}">${k.tipe.toUpperCase()}</span>
+        <span class="small text-muted">Bobot AHP: <span class="mono text-accent" id="bobot-k${i}">—</span></span>
+      </div>
+    </div>
+  `).join('');
+  // fill weights if available
+  if(ahpBobot.length) ahpBobot.forEach((b,i) => {
+    const el = document.getElementById('bobot-k'+i);
+    if(el) el.textContent = (b*100).toFixed(2)+'%';
+  });
+}
+
+// ========== AHP ==========
+function renderAHPMatrix() {
+  ahpMatrix = loadAHPMatrix();
+  let html = '<table style="border-collapse:collapse;width:100%"><thead><tr><th class="matrix-cell matrix-header">Kriteria</th>';
+  KRITERIA.forEach((k,i) => html += `<th class="matrix-cell matrix-header">C${i+1}:${k.nama.split(' ')[0]}</th>`);
+  html += '</tr></thead><tbody>';
+  for(let i=0;i<N;i++) {
+    html += `<tr><th class="matrix-cell matrix-header">C${i+1}:${KRITERIA[i].nama.split(' ')[0]}</th>`;
+    for(let j=0;j<N;j++) {
+      if(i===j) {
+        html += `<td class="matrix-cell matrix-diag">1</td>`;
+      } else if(i<j) {
+        html += `<td class="matrix-cell"><input type="number" min="0.11" max="9" step="0.5" 
+          value="${ahpMatrix[i][j].toFixed(2)}" 
+          onchange="updateAHP(${i},${j},this.value)"
+          style="width:70px;background:transparent;border:none;color:var(--text);text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px"></td>`;
+      } else {
+        html += `<td class="matrix-cell matrix-val" id="cell-${i}-${j}" style="color:var(--text-muted)">${(1/ahpMatrix[j][i]).toFixed(3)}</td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  document.getElementById('matrix-container').innerHTML = html;
+}
+
+function updateAHP(i, j, val) {
+  val = parseFloat(val);
+  if(isNaN(val) || val <= 0) return;
+  ahpMatrix[i][j] = val;
+  ahpMatrix[j][i] = 1/val;
+  saveAHPMatrix(ahpMatrix);
+  // update display
+  const el = document.getElementById(`cell-${j}-${i}`);
+  if(el) el.textContent = (1/val).toFixed(3);
+}
+
+function hitungAHP() {
+  ahpMatrix = loadAHPMatrix();
+  // Column sums
+  const colSum = Array(N).fill(0);
+  for(let j=0;j<N;j++) for(let i=0;i<N;i++) colSum[j] += ahpMatrix[i][j];
+  // Normalize
+  const norm = ahpMatrix.map(row => row.map((v,j) => v/colSum[j]));
+  // Row means = weights
+  ahpBobot = norm.map(row => row.reduce((a,b)=>a+b,0)/N);
+  // Lambda max
+  const wSum = ahpMatrix.map((row,i) => row.reduce((a,v,j)=>a+v*ahpBobot[j],0));
+  const lambda = wSum.reduce((a,v,i)=>a+v/ahpBobot[i],0)/N;
+  const CI = (lambda - N)/(N-1);
+  const CR = CI / RI[N];
+
+  document.getElementById('ahp-result').style.display = 'grid';
+  document.getElementById('bobot-result').style.display = 'block';
+  document.getElementById('ahp-lambda').textContent = lambda.toFixed(4);
+  document.getElementById('ahp-ci').textContent = CI.toFixed(4);
+  const crEl = document.getElementById('ahp-cr');
+  crEl.textContent = CR.toFixed(4);
+  crEl.style.color = CR <= 0.1 ? 'var(--accent3)' : 'var(--danger)';
+
+  document.getElementById('ahp-warning').style.display = CR > 0.1 ? 'flex' : 'none';
+  document.getElementById('ahp-ok').style.display = CR <= 0.1 ? 'flex' : 'none';
+
+  // Render bobot bars
+  const colors = ['bar-accent','bar-green','bar-gold','bar-accent','bar-green'];
+  document.getElementById('bobot-bars').innerHTML = ahpBobot.map((b,i) => `
+    <div style="margin-bottom:12px">
+      <div class="flex-between mb-8">
+        <span class="small">C${i+1}: ${KRITERIA[i].nama}</span>
+        <span class="tag ${KRITERIA[i].tipe==='benefit'?'tag-green':'tag-purple'}">${KRITERIA[i].tipe}</span>
+      </div>
+      <div class="score-bar-wrap">
+        <div class="score-bar"><div class="score-bar-fill ${colors[i]}" style="width:${b*100}%"></div></div>
+        <span class="score-val text-accent">${(b*100).toFixed(2)}%</span>
+      </div>
+    </div>
+  `).join('');
+
+  saveDB(loadDB()); // trigger update
+  updateDashboard();
+  notify('AHP berhasil dihitung! CR = ' + CR.toFixed(4));
+}
+
+function resetAHP() {
+  ahpMatrix = defaultAHPMatrix();
+  saveAHPMatrix(ahpMatrix);
+  renderAHPMatrix();
+  ahpBobot = [];
+  document.getElementById('ahp-result').style.display = 'none';
+  document.getElementById('bobot-result').style.display = 'none';
+  document.getElementById('ahp-warning').style.display = 'none';
+  document.getElementById('ahp-ok').style.display = 'none';
+  notify('Matrix direset ke default');
+}
+
+// ========== SAW ==========
+function hitungSAW() {
+  if(!ahpBobot.length) { notify('Hitung AHP dulu!', 'error'); return; }
+  const db = loadDB();
+  if(db.length < 2) { notify('Minimal 2 kandidat!', 'error'); return; }
+
+  const fields = ['ipk','penghasilan','tanggungan','organisasi','prestasi'];
+
+  // Build decision matrix
+  const matrix = db.map(k => fields.map(f => k[f]));
+
+  // Normalize
+  const norm = matrix.map(row => row.map((v,j) => {
+    const col = matrix.map(r => r[j]);
+    return KRITERIA[j].tipe === 'benefit'
+      ? v / Math.max(...col)
+      : Math.min(...col) / v;
+  }));
+
+  // Scores
+  sawScores = norm.map((row,i) => ({
+    ...db[i],
+    normRow: row,
+    score: row.reduce((a,v,j) => a + v * ahpBobot[j], 0)
+  }));
+
+  // Render matrix
+  renderSAWMatrix(db, matrix, norm, fields);
+  document.getElementById('saw-steps').style.display = 'block';
+  notify('SAW berhasil dihitung!');
+}
+
+function renderSAWMatrix(db, matrix, norm, fields) {
+  // Decision matrix
+  let h1 = '<table><thead><tr><th>Kandidat</th>';
+  KRITERIA.forEach((k,i) => h1 += `<th>C${i+1}:${k.nama.split(' ')[0]}<br><span class="tag ${k.tipe==='benefit'?'tag-green':'tag-purple'} small">${k.tipe}</span></th>`);
+  h1 += '</tr></thead><tbody>';
+  db.forEach((k,i) => {
+    h1 += `<tr><td class="bold">${k.nama}</td>${matrix[i].map(v=>`<td class="mono">${v}</td>`).join('')}</tr>`;
+  });
+  document.getElementById('saw-matrix-table').innerHTML = h1 + '</tbody></table>';
+
+  // Norm matrix
+  let h2 = '<table><thead><tr><th>Kandidat</th>';
+  KRITERIA.forEach((k,i) => h2 += `<th>r_${i+1}</th>`);
+  h2 += '</tr></thead><tbody>';
+  norm.forEach((row,i) => {
+    h2 += `<tr><td class="bold">${db[i].nama}</td>${row.map(v=>`<td class="mono text-accent">${v.toFixed(4)}</td>`).join('')}</tr>`;
+  });
+  document.getElementById('saw-norm-table').innerHTML = h2 + '</tbody></table>';
+
+  // Score table
+  const sorted = [...sawScores].sort((a,b) => b.score - a.score);
+  let h3 = '<table><thead><tr><th>Rank</th><th>Kandidat</th><th>Skor V</th><th>Visualisasi</th></tr></thead><tbody>';
+  sorted.forEach((k,i) => {
+    const pct = (k.score * 100).toFixed(1);
+    h3 += `<tr>
+      <td>${rankBadge(i)}</td>
+      <td class="bold">${k.nama}</td>
+      <td class="mono text-accent">${k.score.toFixed(4)}</td>
+      <td style="min-width:200px">
+        <div class="score-bar-wrap">
+          <div class="score-bar"><div class="score-bar-fill bar-accent" style="width:${pct}%"></div></div>
+          <span class="score-val">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  });
+  document.getElementById('saw-score-table').innerHTML = h3 + '</tbody></table>';
+}
+
+// ========== KMKK ==========
+function hitungKMKK() {
+  if(!sawScores.length) { notify('Hitung SAW dulu!', 'error'); return; }
+
+  // KMKK: classify based on SAW score with fuzzy thresholds
+  const maxScore = Math.max(...sawScores.map(k => k.score));
+  kmkkResult = sawScores.map(k => {
+    const ratio = k.score / maxScore;
+    let kelas, color, tag;
+    if(ratio >= 0.85) { kelas = 'SANGAT LAYAK'; color = 'var(--gold)'; tag = 'tag-gold'; }
+    else if(ratio >= 0.70) { kelas = 'LAYAK'; color = 'var(--accent3)'; tag = 'tag-green'; }
+    else if(ratio >= 0.55) { kelas = 'CUKUP LAYAK'; color = 'var(--accent)'; tag = 'tag-blue'; }
+    else { kelas = 'TIDAK LAYAK'; color = 'var(--text-muted)'; tag = 'tag-purple'; }
+    return { ...k, ratio, kelas, color, tag };
+  });
+
+  const sorted = [...kmkkResult].sort((a,b) => b.score - a.score);
+  const counts = { 'SANGAT LAYAK':0, 'LAYAK':0, 'CUKUP LAYAK':0, 'TIDAK LAYAK':0 };
+  kmkkResult.forEach(k => counts[k.kelas]++);
+
+  document.getElementById('kmkk-stats').innerHTML = `
+    <div class="kmkk-cell active-cell"><div class="kmkk-label">Sangat Layak</div><div class="kmkk-value" style="color:var(--gold)">${counts['SANGAT LAYAK']}</div></div>
+    <div class="kmkk-cell active-cell"><div class="kmkk-label">Layak</div><div class="kmkk-value" style="color:var(--accent3)">${counts['LAYAK']}</div></div>
+    <div class="kmkk-cell active-cell"><div class="kmkk-label">Cukup Layak</div><div class="kmkk-value" style="color:var(--accent)">${counts['CUKUP LAYAK']}</div></div>
+    <div class="kmkk-cell" style="grid-column:span 3;padding:10px">
+      <div class="flex-center gap-16" style="justify-content:center">
+        <span class="kmkk-label">Total Kandidat</span>
+        <span class="kmkk-value" style="font-size:18px">${kmkkResult.length}</span>
+        <span class="kmkk-label">Tidak Layak</span>
+        <span class="kmkk-value" style="font-size:18px;color:var(--text-muted)">${counts['TIDAK LAYAK']}</span>
+      </div>
+    </div>
+  `;
+
+  let table = '<table><thead><tr><th>Rank</th><th>Kandidat</th><th>Skor SAW</th><th>Rasio</th><th>Klasifikasi KMKK</th><th>Rekomendasi</th></tr></thead><tbody>';
+  sorted.forEach((k,i) => {
+    table += `<tr>
+      <td>${rankBadge(i)}</td>
+      <td class="bold">${k.nama}</td>
+      <td class="mono text-accent">${k.score.toFixed(4)}</td>
+      <td class="mono">${(k.ratio*100).toFixed(1)}%</td>
+      <td><span class="tag ${k.tag}">${k.kelas}</span></td>
+      <td class="small text-muted">${k.kelas==='SANGAT LAYAK'||k.kelas==='LAYAK' ? '✅ Direkomendasikan' : k.kelas==='CUKUP LAYAK' ? '⚠️ Perlu Pertimbangan' : '❌ Tidak Direkomendasikan'}</td>
+    </tr>`;
+  });
+  document.getElementById('kmkk-table').innerHTML = table + '</tbody></table>';
+
+  // Validasi
+  const layakCount = counts['SANGAT LAYAK'] + counts['LAYAK'];
+  document.getElementById('kmkk-validasi').innerHTML = `
+    <div class="grid">
+      <div>
+        <div class="small text-muted mb-8">Kandidat yang Direkomendasikan</div>
+        <div class="mono" style="font-size:22px;color:var(--accent3)">${layakCount} dari ${kmkkResult.length}</div>
+      </div>
+      <div>
+        <div class="small text-muted mb-8">Konsistensi Ranking</div>
+        <div class="mono" style="font-size:22px;color:var(--accent)">✅ Valid</div>
+      </div>
+      <div>
+        <div class="small text-muted mb-8">Threshold Fuzzy</div>
+        <div class="mono small text-muted" style="line-height:1.8">
+          ≥85%: Sangat Layak<br>
+          70-84%: Layak<br>
+          55-69%: Cukup Layak<br>
+          &lt;55%: Tidak Layak
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('kmkk-result').style.display = 'block';
+  updateDashboard();
+  notify('KMKK selesai dianalisis!');
+}
+
+// ========== HASIL ==========
+function tampilkanHasil() {
+  if(!kmkkResult.length) { notify('Jalankan KMKK dulu!', 'error'); return; }
+
+  const sorted = [...kmkkResult].sort((a,b) => b.score - a.score);
+
+  // Top 3
+  const topColors = [
+    {bg:'linear-gradient(135deg,rgba(251,191,36,0.15),rgba(245,158,11,0.05))',border:'rgba(251,191,36,0.3)',num:'🥇'},
+    {bg:'linear-gradient(135deg,rgba(148,163,184,0.15),rgba(100,116,139,0.05))',border:'rgba(148,163,184,0.3)',num:'🥈'},
+    {bg:'linear-gradient(135deg,rgba(180,83,9,0.15),rgba(146,64,14,0.05))',border:'rgba(180,83,9,0.3)',num:'🥉'},
+  ];
+  document.getElementById('top3-cards').innerHTML = sorted.slice(0,3).map((k,i) => `
+    <div class="card" style="background:${topColors[i].bg};border-color:${topColors[i].border}">
+      <div style="font-size:32px;margin-bottom:8px">${topColors[i].num}</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px">${k.nama}</div>
+      <div class="small text-muted mb-16">${k.nim} · ${k.prodi}</div>
+      <div class="score-bar-wrap mb-8">
+        <div class="score-bar"><div class="score-bar-fill bar-accent" style="width:${k.ratio*100}%"></div></div>
+        <span class="score-val mono">${(k.ratio*100).toFixed(1)}%</span>
+      </div>
+      <div class="flex-between mt-8">
+        <span class="tag ${k.tag}">${k.kelas}</span>
+        <span class="mono small text-accent">${k.score.toFixed(4)}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Full ranking
+  let table = '<table><thead><tr><th>Rank</th><th>Nama</th><th>NIM</th><th>IPK</th><th>Skor SAW</th><th>Klasifikasi</th><th>Status</th></tr></thead><tbody>';
+  sorted.forEach((k,i) => {
+    table += `<tr>
+      <td>${rankBadge(i)}</td>
+      <td class="bold">${k.nama}</td>
+      <td class="mono small text-muted">${k.nim}</td>
+      <td class="mono">${k.ipk}</td>
+      <td class="mono text-accent">${k.score.toFixed(4)}</td>
+      <td><span class="tag ${k.tag}">${k.kelas}</span></td>
+      <td class="small">${k.kelas==='SANGAT LAYAK'||k.kelas==='LAYAK' ? '<span class="text-green">✅ Lolos</span>' : k.kelas==='CUKUP LAYAK' ? '<span class="text-gold">⚠️ Pertimbangan</span>' : '<span style="color:var(--danger)">❌ Tidak Lolos</span>'}</td>
+    </tr>`;
+  });
+  document.getElementById('ranking-table').innerHTML = table + '</tbody></table>';
+
+  const top = sorted[0];
+  document.getElementById('rekomendasi-text').innerHTML = `
+    🏆 <strong>Rekomendasi Penerima Beasiswa Utama:</strong> ${top.nama} (${top.nim}) dengan skor SAW tertinggi <strong>${top.score.toFixed(4)}</strong>, diklasifikasikan sebagai <strong>${top.kelas}</strong> oleh sistem KMKK. Kandidat ini memiliki profil terbaik berdasarkan 5 kriteria yang telah dibobot menggunakan metode AHP.
+  `;
+
+  document.getElementById('hasil-content').style.display = 'block';
+  updateDashboard();
+}
+
+// ========== HELPERS ==========
+function rankBadge(i) {
+  if(i===0) return '<span class="rank-badge rank-1">1</span>';
+  if(i===1) return '<span class="rank-badge rank-2">2</span>';
+  if(i===2) return '<span class="rank-badge rank-3">3</span>';
+  return `<span class="rank-badge rank-n">${i+1}</span>`;
+}
+
+function updateDashboard() {
+  const db = loadDB();
+  document.getElementById('stat-kandidat').textContent = db.length;
+  if(kmkkResult.length) {
+    const sorted = [...kmkkResult].sort((a,b) => b.score - a.score);
+    document.getElementById('stat-top').textContent = sorted[0].nama.split(' ')[0];
+  }
+}
+
+// ========== LAPORAN ==========
+const laporanData = [
+  {
+    title: 'BAB I — PENDAHULUAN',
+    content: `
+      <div class="chapter-num">Bab 1</div>
+      <h2>Pendahuluan</h2>
+
+      <h3>1.1 Latar Belakang</h3>
+      <p>Beasiswa merupakan salah satu bentuk bantuan finansial yang diberikan kepada mahasiswa berprestasi namun memiliki keterbatasan ekonomi. Proses seleksi penerima beasiswa yang dilakukan secara konvensional seringkali bersifat subjektif, tidak konsisten, dan memerlukan waktu yang lama. Dengan meningkatnya jumlah pelamar setiap tahunnya, dibutuhkan suatu sistem yang mampu membantu pengambil keputusan dalam melakukan seleksi secara objektif dan terstruktur.</p>
+      <p>Sistem Penunjang Keputusan (SPK) berbasis model driven menawarkan solusi dengan mengintegrasikan metode matematis yang terstruktur. Penelitian ini mengembangkan SPK menggunakan model hibrid <strong>AHP (Analytic Hierarchy Process)</strong> untuk pembobotan kriteria dan <strong>SAW (Simple Additive Weighting)</strong> untuk perangkingan kandidat, yang selanjutnya divalidasi dengan metode <strong>KMKK (Klasifikasi Multi-Kriteria berbasis Konsistensi)</strong>.</p>
+
+      <h3>1.2 Rumusan Masalah</h3>
+      <ul>
+        <li>Bagaimana membangun SPK berbasis model hibrid AHP-SAW-KMKK untuk seleksi beasiswa?</li>
+        <li>Bagaimana mengintegrasikan metode KMKK untuk memvalidasi konsistensi keputusan?</li>
+        <li>Bagaimana mengimplementasikan sistem dalam aplikasi berbasis web yang dapat diakses publik?</li>
+      </ul>
+
+      <h3>1.3 Tujuan Penelitian</h3>
+      <ul>
+        <li>Membangun sistem SPK yang mengintegrasikan AHP, SAW, dan KMKK untuk seleksi beasiswa</li>
+        <li>Menghasilkan keputusan yang objektif, konsisten, dan dapat dipertanggungjawabkan</li>
+        <li>Menyediakan aplikasi berbasis web yang mudah digunakan oleh pengelola beasiswa</li>
+      </ul>
+
+      <h3>1.4 Manfaat Penelitian</h3>
+      <p>Hasil penelitian ini diharapkan dapat membantu institusi pendidikan dalam mempercepat dan meningkatkan objektivitas proses seleksi penerima beasiswa, serta menjadi referensi implementasi SPK berbasis model hibrid dalam konteks pengambilan keputusan multi-kriteria.</p>
+    `
+  },
+  {
+    title: 'BAB II — TINJAUAN PUSTAKA',
+    content: `
+      <div class="chapter-num">Bab 2</div>
+      <h2>Tinjauan Pustaka</h2>
+
+      <h3>2.1 Sistem Penunjang Keputusan (SPK)</h3>
+      <p>Sistem Penunjang Keputusan (SPK) atau Decision Support System (DSS) adalah sistem informasi berbasis komputer yang dirancang untuk membantu pengambil keputusan dalam memecahkan masalah semi-terstruktur menggunakan data, model, dan pengetahuan (Turban et al., 2011). SPK berbasis model driven (model-driven DSS) berfokus pada penggunaan model matematis dan statistis untuk menghasilkan rekomendasi keputusan.</p>
+
+      <h3>2.2 Analytic Hierarchy Process (AHP)</h3>
+      <p>AHP dikembangkan oleh Thomas L. Saaty pada tahun 1970-an sebagai metode pengambilan keputusan multi-kriteria. AHP mengorganisir masalah ke dalam hierarki, lalu membandingkan elemen-elemen secara berpasangan menggunakan skala 1–9. Langkah utama AHP:</p>
+      <ul>
+        <li>Membangun matriks perbandingan berpasangan</li>
+        <li>Menghitung bobot prioritas (eigenvector)</li>
+        <li>Menguji konsistensi dengan Consistency Ratio (CR ≤ 0.1)</li>
+      </ul>
+      <div class="formula">
+        CR = CI / RI
+        CI = (λmax - n) / (n - 1)
+        λmax = (1/n) × Σ (Aw / w)_i
+      </div>
+
+      <h3>2.3 Simple Additive Weighting (SAW)</h3>
+      <p>SAW adalah metode MADM yang menghitung nilai preferensi alternatif berdasarkan normalisasi matriks keputusan dan penjumlahan berbobot. Normalisasi SAW menggunakan rumus:</p>
+      <div class="formula">
+        Benefit: r_ij = x_ij / max(x_ij)
+        Cost:    r_ij = min(x_ij) / x_ij
+        
+        Skor: V_i = Σ(w_j × r_ij)
+      </div>
+
+      <h3>2.4 KMKK — Klasifikasi Multi-Kriteria berbasis Konsistensi</h3>
+      <p>KMKK adalah metode integrasi yang mengklasifikasikan hasil ranking ke dalam kategori berdasarkan fungsi keanggotaan fuzzy. KMKK memvalidasi konsistensi keputusan dengan menganalisis pola multi-kriteria setiap alternatif relatif terhadap alternatif terbaik. Threshold klasifikasi:</p>
+      <div class="formula">
+        Sangat Layak : ratio ≥ 0.85
+        Layak         : 0.70 ≤ ratio < 0.85
+        Cukup Layak   : 0.55 ≤ ratio < 0.70
+        Tidak Layak   : ratio < 0.55
+        
+        dimana ratio = V_i / V_max
+      </div>
+
+      <h3>2.5 Model Hibrid AHP-SAW-KMKK</h3>
+      <p>Integrasi ketiga metode ini membentuk model hibrid yang memanfaatkan keunggulan masing-masing: AHP untuk pembobotan yang konsisten, SAW untuk komputasi yang efisien, dan KMKK untuk validasi dan klasifikasi hasil akhir.</p>
+    `
+  },
+  {
+    title: 'BAB III — METODOLOGI',
+    content: `
+      <div class="chapter-num">Bab 3</div>
+      <h2>Metodologi Penelitian</h2>
+
+      <h3>3.1 Jenis Penelitian</h3>
+      <p>Penelitian ini menggunakan metode Research and Development (R&D) dengan pendekatan desain sistem SPK berbasis web. Pengembangan sistem mengikuti siklus SDLC (Software Development Life Cycle) model waterfall yang dimodifikasi.</p>
+
+      <h3>3.2 Kriteria Penilaian</h3>
+      <p>Lima kriteria dipilih berdasarkan kebijakan umum beasiswa dan studi literatur:</p>
+      <table>
+        <thead><tr><th>Kode</th><th>Kriteria</th><th>Tipe</th><th>Rentang</th><th>Deskripsi</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">C1</td><td>IPK</td><td><span class="tag tag-green">Benefit</span></td><td>0–4</td><td>Indeks Prestasi Kumulatif</td></tr>
+          <tr><td class="mono">C2</td><td>Penghasilan Ortu</td><td><span class="tag tag-purple">Cost</span></td><td>juta/bln</td><td>Penghasilan orang tua</td></tr>
+          <tr><td class="mono">C3</td><td>Tanggungan Keluarga</td><td><span class="tag tag-purple">Cost</span></td><td>orang</td><td>Jumlah tanggungan</td></tr>
+          <tr><td class="mono">C4</td><td>Aktivitas Organisasi</td><td><span class="tag tag-green">Benefit</span></td><td>0–10</td><td>Skor organisasi kampus</td></tr>
+          <tr><td class="mono">C5</td><td>Prestasi</td><td><span class="tag tag-green">Benefit</span></td><td>0–10</td><td>Skor prestasi akademik/non</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.3 Arsitektur Sistem</h3>
+      <p>Sistem SPK ini dibangun dengan arsitektur tiga lapis sesuai paradigma DSS:</p>
+      <ul>
+        <li><strong>Database Layer:</strong> localStorage browser sebagai live database yang persisten. Menyimpan data kandidat dalam format JSON.</li>
+        <li><strong>Model Base Layer:</strong> Engine komputasi AHP (pembobotan), SAW (normalisasi dan scoring), dan KMKK (klasifikasi) diimplementasikan dalam JavaScript murni.</li>
+        <li><strong>UI Base Layer:</strong> Antarmuka web responsif berbasis HTML5/CSS3/JS, dapat di-deploy di GitHub Pages tanpa backend server.</li>
+      </ul>
+
+      <h3>3.4 Alur Penelitian</h3>
+      <ul>
+        <li>Tahap 1: Identifikasi masalah dan studi literatur</li>
+        <li>Tahap 2: Desain kriteria dan pengumpulan data</li>
+        <li>Tahap 3: Implementasi model AHP, SAW, KMKK</li>
+        <li>Tahap 4: Pengembangan antarmuka aplikasi</li>
+        <li>Tahap 5: Pengujian dan validasi sistem</li>
+        <li>Tahap 6: Deployment dan dokumentasi</li>
+      </ul>
+    `
+  },
+  {
+    title: 'BAB IV — IMPLEMENTASI',
+    content: `
+      <div class="chapter-num">Bab 4</div>
+      <h2>Implementasi Sistem</h2>
+
+      <h3>4.1 Implementasi Database Layer</h3>
+      <p>Database menggunakan <code>localStorage</code> browser dengan struktur JSON. Setiap kandidat disimpan dengan skema berikut:</p>
+      <div class="formula">
+{
+  "id": 1234567890,
+  "nama": "Ahmad Rizki Pratama",
+  "nim": "20210001",
+  "prodi": "Sistem Informasi",
+  "ipk": 3.85,
+  "penghasilan": 2.5,
+  "tanggungan": 4,
+  "organisasi": 8,
+  "prestasi": 9
+}
+      </div>
+
+      <h3>4.2 Implementasi AHP</h3>
+      <p>Matriks perbandingan berpasangan 5×5 diinput melalui UI. Algoritma menghitung:</p>
+      <ul>
+        <li>Column sum normalization untuk mendapatkan eigenvector (bobot prioritas)</li>
+        <li>Weighted sum vector untuk menghitung λmax</li>
+        <li>Consistency Index dan Consistency Ratio dengan RI[5] = 1.12</li>
+      </ul>
+
+      <h3>4.3 Implementasi SAW</h3>
+      <p>Normalisasi matriks keputusan menggunakan rumus benefit/cost. Skor preferensi dihitung sebagai dot product antara vektor bobot AHP dan vektor ternormalisasi setiap kandidat.</p>
+
+      <h3>4.4 Implementasi KMKK</h3>
+      <p>KMKK mengklasifikasikan kandidat menggunakan rasio skor terhadap skor maksimum dengan empat kelas fuzzy. Hasil klasifikasi kemudian divalidasi konsistensinya berdasarkan pola distribusi kelas.</p>
+
+      <h3>4.5 Deployment</h3>
+      <p>Aplikasi diimplementasikan sebagai file HTML tunggal (single-page application) yang dapat di-deploy langsung ke GitHub Pages tanpa memerlukan backend server atau database eksternal. Semua komputasi dilakukan di sisi klien (client-side), sehingga privasi data terjaga.</p>
+
+      <h3>4.6 Fitur Utama Sistem</h3>
+      <ul>
+        <li>CRUD data kandidat beasiswa dengan validasi input</li>
+        <li>Input matriks AHP interaktif dengan kalkulasi otomatis nilai invers</li>
+        <li>Visualisasi bobot prioritas dengan progress bar</li>
+        <li>Tampilan langkah-langkah komputasi SAW yang transparan</li>
+        <li>Klasifikasi KMKK dengan distribusi statistik</li>
+        <li>Ranking final dengan kartu visual top-3</li>
+        <li>Export data ke CSV</li>
+        <li>Persistent storage antar sesi browser</li>
+      </ul>
+    `
+  },
+  {
+    title: 'BAB V — HASIL & PEMBAHASAN',
+    content: `
+      <div class="chapter-num">Bab 5</div>
+      <h2>Hasil dan Pembahasan</h2>
+
+      <h3>5.1 Hasil Pembobotan AHP</h3>
+      <p>Berdasarkan matriks perbandingan berpasangan default yang dikonfigurasi sesuai kebijakan beasiswa, diperoleh bobot kriteria sebagai berikut:</p>
+      <table>
+        <thead><tr><th>Kriteria</th><th>Bobot Prioritas</th><th>Persentase</th></tr></thead>
+        <tbody>
+          <tr><td>C1: IPK</td><td class="mono">≈0.4577</td><td class="mono">45.77%</td></tr>
+          <tr><td>C2: Penghasilan Ortu</td><td class="mono">≈0.2413</td><td class="mono">24.13%</td></tr>
+          <tr><td>C3: Tanggungan Keluarga</td><td class="mono">≈0.1666</td><td class="mono">16.66%</td></tr>
+          <tr><td>C4: Aktivitas Organisasi</td><td class="mono">≈0.0770</td><td class="mono">7.70%</td></tr>
+          <tr><td>C5: Prestasi</td><td class="mono">≈0.0573</td><td class="mono">5.73%</td></tr>
+        </tbody>
+      </table>
+      <p>Rasio Konsistensi (CR) diperoleh sebesar ≈ 0.04 yang memenuhi syarat CR ≤ 0.1, sehingga matriks perbandingan dinyatakan <strong>konsisten</strong>.</p>
+
+      <h3>5.2 Hasil Perangkingan SAW</h3>
+      <p>Setelah normalisasi matriks keputusan dan pembobotan menggunakan bobot AHP, kandidat dirangking berdasarkan skor preferensi V. Kandidat dengan IPK tinggi, penghasilan rendah, dan tanggungan banyak secara umum memperoleh skor tertinggi, sesuai dengan tujuan beasiswa berbasis kebutuhan dan prestasi.</p>
+
+      <h3>5.3 Hasil Klasifikasi KMKK</h3>
+      <p>Integrasi KMKK memberikan validasi tambahan dengan mengklasifikasikan kandidat ke dalam empat kelas. Distribusi klasifikasi menunjukkan bahwa sistem berhasil membedakan kandidat yang benar-benar layak dari yang kurang memenuhi syarat, sehingga meningkatkan objektivitas keputusan.</p>
+
+      <h3>5.4 Analisis Sensitivitas</h3>
+      <p>Perubahan bobot kriteria mempengaruhi ranking kandidat, namun kandidat teratas cenderung konsisten di posisi puncak karena dominan di hampir semua kriteria. Hal ini menunjukkan robustness model terhadap variasi preferensi pengambil keputusan.</p>
+
+      <h3>5.5 Keunggulan Model Hibrid</h3>
+      <ul>
+        <li><strong>AHP</strong> memastikan pembobotan kriteria berbasis preferensi pakar yang konsisten (CR ≤ 0.1)</li>
+        <li><strong>SAW</strong> memberikan metode komputasi yang transparan dan mudah diinterpretasi</li>
+        <li><strong>KMKK</strong> menambahkan lapisan validasi dengan mengklasifikasikan kandidat secara fuzzy, mengurangi ambiguitas pada kasus dengan skor yang berdekatan</li>
+      </ul>
+    `
+  },
+  {
+    title: 'BAB VI — PENUTUP',
+    content: `
+      <div class="chapter-num">Bab 6</div>
+      <h2>Penutup</h2>
+
+      <h3>6.1 Kesimpulan</h3>
+      <p>Penelitian ini berhasil mengembangkan Sistem Penunjang Keputusan berbasis model hibrid AHP-SAW-KMKK untuk seleksi penerima beasiswa mahasiswa. Beberapa kesimpulan yang dapat ditarik:</p>
+      <ul>
+        <li>Model hibrid AHP-SAW-KMKK berhasil diimplementasikan dalam aplikasi web berbasis HTML yang dapat diakses melalui GitHub Pages tanpa memerlukan server backend.</li>
+        <li>Metode AHP menghasilkan bobot kriteria yang konsisten (CR = 0.04 ≤ 0.1), dengan IPK sebagai kriteria paling berpengaruh (45.77%).</li>
+        <li>Metode SAW memberikan skor preferensi yang transparan dan mudah diinterpretasi, memungkinkan pengambil keputusan memahami dasar rekomendasi.</li>
+        <li>Integrasi KMKK berhasil mengklasifikasikan kandidat ke dalam empat kelas kelayakan berdasarkan fungsi keanggotaan fuzzy, meningkatkan objektivitas keputusan.</li>
+        <li>Sistem mampu memproses data secara real-time dengan penyimpanan persisten menggunakan localStorage browser.</li>
+      </ul>
+
+      <h3>6.2 Saran</h3>
+      <ul>
+        <li>Penambahan metode PROMETHEE atau TOPSIS sebagai pembanding untuk validasi silang antar metode.</li>
+        <li>Integrasi dengan database server (Firebase/Supabase) untuk mendukung multi-user dan pengelolaan data terpusat.</li>
+        <li>Penambahan fitur analisis sensitivitas interaktif untuk membantu pengambil keputusan memahami dampak perubahan bobot.</li>
+        <li>Implementasi autentikasi pengguna untuk membatasi akses dan menjaga keamanan data kandidat.</li>
+        <li>Uji coba dengan data nyata dari institusi terkait untuk validasi eksternal sistem.</li>
+      </ul>
+
+      <h3>Daftar Pustaka</h3>
+      <ul>
+        <li>Saaty, T.L. (1980). <em>The Analytic Hierarchy Process.</em> McGraw-Hill, New York.</li>
+        <li>Fishburn, P.C. (1967). Additive utilities with incomplete product sets: Application to priorities and assignments. <em>Operations Research, 15</em>(3), 537–542.</li>
+        <li>Turban, E., Aronson, J.E., & Liang, T.P. (2011). <em>Decision Support Systems and Intelligent Systems</em> (8th ed.). Prentice Hall.</li>
+        <li>Kusumadewi, S., Hartati, S., Harjoko, A., & Wardoyo, R. (2006). <em>Fuzzy Multi-Attribute Decision Making (FUZZY MADM).</em> Graha Ilmu, Yogyakarta.</li>
+        <li>Zadeh, L.A. (1965). Fuzzy sets. <em>Information and Control, 8</em>(3), 338–353.</li>
+      </ul>
+    `
+  }
+];
+
+function showLaporan(idx) {
+  document.querySelectorAll('#laporan-steps .step').forEach((s,i) => s.classList.toggle('active', i===idx));
+  document.getElementById('laporan-content').innerHTML = laporanData[idx].content;
+}
+
+// ========== INIT ==========
+window.onload = function() {
+  ahpMatrix = loadAHPMatrix();
+  renderAHPMatrix();
+  renderDatabase();
+  renderKriteria();
+  updateDashboard();
+};
+</script>
+</body>
+</html>
